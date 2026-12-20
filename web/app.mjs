@@ -29,23 +29,34 @@ const statusName = record => record.status || 'Not reported';
 const fmt = n => n.toLocaleString('en-CA');
 const compact = () => matchMedia('(max-width: 760px)').matches;
 const chart = new Map();
+const statuses = new Map([
+  ['In development', 'development'], ['In production', 'production'],
+  ['Retired', 'retired'], ['Not reported', 'unreported']
+]);
+const category = name => statuses.get(name) || 'other';
 function prepareOverview() {
-  const order = ['In development', 'In production', 'Retired', 'Not reported'];
+  const order = [...statuses.keys()];
   const stats = [...new Set(records.map(statusName))].sort((a,b) =>
     (order.includes(a) ? order.indexOf(a) : order.length) - (order.includes(b) ? order.indexOf(b) : order.length));
   for (const name of stats) {
     const button = make('button', undefined, 'band');
     button.type = 'button';
-    const track = make('span', undefined, 'track');
-    const fill = make('span');
-    track.append(fill);
+    const segment = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    for(const [key,value] of Object.entries({cx:260,cy:102,r:59,pathLength:100}))segment.setAttribute(key,value);
+    button.dataset.category = segment.dataset.category = category(name);
+    id('segments').append(segment);
     const n = make('strong');
-    button.append(make('span', name),track,n);
+    const label=make('span', name);
+    const swatch=make('i');
+    swatch.setAttribute('aria-hidden','true');
+    button.append(swatch,label,n);
+    button.onfocus=button.onmouseenter=()=>segment.classList.add('highlight');
+    button.onblur=button.onmouseleave=()=>segment.classList.remove('highlight');
     button.addEventListener('click', () => {
       id('status').value = id('status').value === name ? '' : name;
       search(null);
     });
-    chart.set(name,{button,fill,n});
+    chart.set(name,{button,segment,n});
     id('chart').append(button);
   }
   id('examples').append(make('span','Try'));
@@ -66,15 +77,33 @@ function overview(base) {
   const selected = id('status').value;
   const institutions = new Set(base.map(r => english(r.organization))).size;
   id('base-count').textContent = fmt(base.length)+' '+(base.length===1?'system':'systems')+' · '+fmt(institutions)+' '+(institutions===1?'institution':'institutions');
-  for (const [name, {button,fill,n}] of chart) {
-    const count = base.filter(r => statusName(r) === name).length;
+  // The iris compares the same group of systems before the status filter.
+  id('pupil').textContent=fmt(base.length);
+  id('unit').textContent=base.length===1?'SYSTEM':'SYSTEMS';
+  // Place development and production on either side of twelve o’clock, beside their labels.
+  const counts = new Map();
+  for (const record of base) {
+    const name = statusName(record);
+    counts.set(name, (counts.get(name) || 0) + 1);
+  }
+  const clockwise = ['In development', 'In production', 'Not reported', 'Retired'];
+  let start = -100 * (counts.get('In development') || 0) / (base.length || 1);
+  for (const name of new Set([...clockwise, ...chart.keys()])) {
+    if (!chart.has(name)) continue;
+    const {button,segment,n} = chart.get(name);
+    const count = counts.get(name) || 0;
     n.textContent = fmt(count);
     button.setAttribute('aria-pressed', String(name===selected));
-    fill.style.width = (100 * count / (base.length || 1))+'%';
+    const percent=100 * count / (base.length || 1);
+    segment.setAttribute('stroke-dasharray',percent+' '+(100-percent));
+    segment.setAttribute('stroke-dashoffset',-start);
+    segment.classList.toggle('active',name===selected);
+    segment.setAttribute('visibility',count?'visible':'hidden');
+    start+=percent;
   }
   id('chart-help').textContent = selected
-    ? 'All statuses shown for comparison. Select “'+selected+'” again to clear.'
-    : 'Select a status to filter the list. Select it again to clear.';
+    ? 'Select “'+selected+'” again to clear the filter.'
+    : 'Select a status to filter the register.';
   for (const [key,field,target] of [['assessed','impact','linked'],['pi','personal','Yes']]) {
     id(key).setAttribute('aria-pressed', String(id(field).value===target));
   }
@@ -124,6 +153,7 @@ function show(record, focus = false) {
   bar.append(make('span', record.id), direct);
   const tags=make('div', undefined, 'tags');
   tags.append(make('span',statusName(record),'pill'),make('span','Personal information · '+(record.personal || 'Not reported'),'pill'));
+  tags.firstElementChild.dataset.category=category(statusName(record));
   detail.replaceChildren(bar, make('h2', record.name), make('p', english(record.organization), 'meta'), tags);
   if (record.description) detail.append(make('h3','Description','sr'),make('p',record.description,'description'));
   const facts = make('section',undefined,'data-block');
@@ -168,6 +198,7 @@ function render() {
   list.replaceChildren();
   for (const record of results.slice(page * perPage, (page + 1) * perPage)) {
     const button = make('button', undefined, 'result');
+    button.dataset.category=category(statusName(record));
     button.append(make('strong', record.name));
     button.type = 'button';
     button.setAttribute('aria-current', String(record === selection));

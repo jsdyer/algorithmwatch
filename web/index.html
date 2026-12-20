@@ -5,31 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Search reported AI systems across the Government of Canada and read linked impact assessments.">
   <title>Federal AI Register and Impact Assessments · CoolCode</title>
-  <link rel="stylesheet" href="./style.css?v=register2">
-  <script type="module" src="./app.mjs?v=register2"></script>
+  <link rel="stylesheet" href="./style.css?v=iris3">
+  <script type="module" src="./app.mjs?v=iris3"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/algorithmwatch/">
 </head>
 <body data-tool-id="algorithmwatch">
   <a class="skip" href="#query">Skip to search</a>
-  <header class="mast">
+  <header>
     <nav class="wrap" aria-label="Main">
-      <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
-      <div class="tabs">
-        <a href="#controls" aria-current="page">AI register</a>
-        <a href="#detail">System details</a>
-        <a href="#sources">Sources</a>
-      </div>
-      <a class="github" href="https://github.com/jsdyer/algorithmwatch">GitHub</a>
+      <a class="brand" href="https://coolcode.ca/"><span aria-hidden="true">←</span> CoolCode.ca</a>
+      <a href="#controls">AI register</a>
+      <a href="#detail">System details</a>
+      <a href="#sources">Sources</a>
+      <a href="https://github.com/jsdyer/algorithmwatch">GitHub</a>
     </nav>
   </header>
-  <main>
-    <section class="hero" aria-labelledby="title">
-      <div class="wrap intro">
-        <div>
-          <p class="eyebrow">Canada · Federal AI register</p>
-          <h1 id="title">Algorithm Watch</h1>
-          <p class="lede">Explore how federal institutions use AI, what information they handle and which impact assessments you can read.</p>
+  <main class="wrap">
+    <div class="mast">
+      <div class="title">
+        <p class="cap">Canada’s federal AI register</p>
+        <h1 id="title"><span>Algorithm</span> <em>Watch</em></h1>
+        <p>Explore federal AI projects and see which ones involve personal information.</p>
+      </div>
+      <div class="find">
           <form id="search" role="search">
             <label><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7.4"/><path d="M15 15l6 6"/></svg>
               <input id="query" type="search" aria-label="Search by system, vendor or institution" placeholder="System, vendor or institution" autocomplete="off" disabled>
@@ -37,21 +36,65 @@
             <button type="submit" disabled>Search</button>
           </form>
           <div id="examples" aria-label="Search examples"></div>
-        </div>
-        <section class="distribution" aria-labelledby="chart-title">
-          <div class="chart-title"><h2 id="chart-title">Reported status</h2><span id="base-count"></span></div>
-          <div id="chart" role="group" aria-label="Filter by status"></div>
-          <p id="chart-help">Select a status to filter the list. Select it again to clear.</p>
-        </section>
       </div>
+    </div>
+    <section class="distribution" aria-labelledby="chart-title">
+      <div class="readout">
+        <h2 id="chart-title" class="cap">Reported status</h2>
+        <span id="base-count"></span>
+      </div>
+      <div class="diagram">
+        <svg class="iris" viewBox="0 0 520 204" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern id="lines" patternUnits="userSpaceOnUse" width="4" height="4">
+              <path stroke="#b4a4eb" stroke-width="1" d="M0 0L4 4"/>
+            </pattern>
+            <g id="circuit" fill="none" stroke="#69528b" stroke-width="2.3" stroke-linecap="round">
+              <path d="M0 49H85L110 74H162M39 82H75L95 102H150M0 155H85L110 130H162M39 122H75L95 102M81 17H120L156 53H196M81 187H120L156 151H196"/>
+              <g fill="#69528b" stroke="none">
+                <circle cx="39" cy="82" r="4"/><circle cx="39" cy="122" r="4"/><circle cx="81" cy="187" r="4"/><circle cx="81" cy="17" r="4"/>
+              </g>
+              <g stroke="none" fill="#8065e7"><path d="M12 86h7v7h-7zm14 16h7v7h-7zm23 70h6v6h-6zm90-168h6v6h-6zm29 20h7v7h-7z"/></g>
+              <g fill="#ff895e" stroke="#2a1b4a" stroke-width="2">
+                <rect x="60" y="43" width="12" height="12" rx="2"/><circle cx="66" cy="155" r="6"/>
+              </g>
+            </g>
+            <path id="eye" d="M114 102Q260 -49 406 102Q260 253 114 102Z"/>
+            <path id="tick" d="M260 13v7"/>
+            <g id="notches">
+              <use href="#tick"/><use href="#tick" transform="rotate(5 260 102)"/><use href="#tick" transform="rotate(10 260 102)"/>
+              <use href="#tick" transform="rotate(15 260 102)"/><use href="#tick" transform="rotate(20 260 102)"/><use href="#tick" transform="rotate(25 260 102)"/>
+            </g>
+            <g id="ruler"><use href="#notches" transform="rotate(-30 260 102)"/><use href="#notches"/><use href="#tick" transform="rotate(30 260 102)"/></g>
+          </defs>
+          <use href="#circuit"/><use href="#circuit" transform="translate(520 0) scale(-1 1)"/>
+          <g stroke="#261843" stroke-width="2.6">
+            <use href="#ruler"/><use href="#ruler" transform="rotate(180 260 102)"/>
+            <use href="#eye" fill="#251641" transform="translate(0 5)"/>
+            <use href="#eye" fill="#fffdf9" stroke-width="4"/>
+            <use href="#eye" fill="url(#lines)" stroke-width="3"/>
+            <circle cx="260" cy="102" r="74" fill="#fffdf9" stroke-width="4"/>
+          </g>
+          <g transform="rotate(-90 260 102)" fill="none" stroke-width="22">
+            <circle cx="260" cy="102" r="59" stroke="#e3dcff"/>
+            <g id="segments"></g>
+          </g>
+          <circle cx="260" cy="102" r="46" fill="#24183f"/>
+          <text id="pupil" x="260" y="105" text-anchor="middle">…</text>
+          <text id="unit" x="260" y="124" text-anchor="middle">SYSTEMS</text>
+        </svg>
+        <div id="chart" role="group" aria-label="Filter by status"></div>
+      </div>
+      <div class="readout foot"><p id="chart-help">Select a status to filter the register.</p><span id="edition"></span></div>
     </section>
-    <div class="wrap">
+    <div>
       <fieldset class="controls" id="controls" tabindex="-1" disabled>
         <legend class="sr">Filter systems</legend>
         <div class="quick">
+          <span class="cap">Shortcuts</span>
           <button id="assessed" type="button">Show systems with impact assessments</button>
           <button id="pi" type="button">Uses personal information</button>
-          <span id="edition"></span>
+
         </div>
       <div class="filters">
         <label>Institution<select id="organization"><option value="">All institutions</option></select></label>

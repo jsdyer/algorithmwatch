@@ -30,7 +30,20 @@ def check(browser, root, width, records):
     loc('a[href="#sources"]').click()
     assert page.url.endswith('#'+target['id'])
     loc('#reset').click()
+    def check_iris(group):
+        expect(loc('#pupil')).to_have_text(f'{len(group):,}')
+        segments = loc('#segments circle').evaluate_all(
+            "els => els.map(el => parseFloat(el.getAttribute('stroke-dasharray')))")
+        labels = loc('#chart button span').all_text_contents()
+        assert len(segments) == len(labels) > 0
+        assert abs(sum(segments) - (100 if group else 0)) < 1e-6
+        for label, share in zip(labels, segments):
+            total = sum((r.get('status') or 'Not reported') == label for r in group)
+            assert abs(share - 100*total/(len(group) or 1)) < 1e-6
+
+    check_iris(records)
     loc('#chart button').first.click()
+    check_iris(records)
     status = loc('#status').input_value()
     count = sum((r.get('status') or 'Not reported') == status for r in records)
     expect(loc('#count')).to_have_text(f'{count:,}')
@@ -52,11 +65,13 @@ def check(browser, root, width, records):
         loc('.up').click()
     loc('#query').fill('nothing_matches_a69fd')
     assert loc('#export').is_disabled()
+    check_iris([])
     loc('#assessed').click()
     expect(loc('#count')).to_have_text(f'{len(linked):,}')
     loc('#reset').click()
     loc('#pi').click()
     expect(loc('#personal')).to_have_value('Yes')
+    check_iris([r for r in records if r.get('personal') == 'Yes'])
     loc('#examples button').first.click()
     assert loc('#query').input_value() and loc('#results button').count()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
