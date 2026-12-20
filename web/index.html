@@ -5,31 +5,69 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Search reported AI systems across the Government of Canada and read linked impact assessments.">
   <title>Federal AI Register and Impact Assessments · CoolCode</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs"></script>
+  <link rel="stylesheet" href="./style.css?v=register2">
+  <script type="module" src="./app.mjs?v=register2"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/algorithmwatch/">
 </head>
-<body>
-  <header><nav><a href="https://coolcode.ca/"><strong>&gt;_</strong> CoolCode.ca</a><a href="https://github.com/jsdyer/algorithmwatch">Source ↗</a></nav></header>
+<body data-tool-id="algorithmwatch">
+  <a class="skip" href="#query">Skip to search</a>
+  <header class="mast">
+    <nav class="wrap" aria-label="Main">
+      <a class="brand" href="https://coolcode.ca/">CoolCode<span>.ca</span></a>
+      <div class="tabs">
+        <a href="#controls" aria-current="page">AI register</a>
+        <a href="#detail">System details</a>
+        <a href="#sources">Sources</a>
+      </div>
+      <a class="github" href="https://github.com/jsdyer/algorithmwatch">GitHub</a>
+    </nav>
+  </header>
   <main>
     <section class="hero" aria-labelledby="title">
-      <h1 id="title">Search federal <span>AI systems</span></h1>
-      <p>Search by use, vendor or institution to see how the Government of Canada uses AI. Open a system for its reported use of personal information and any matched impact assessment.</p>
-      <!-- reviewed-example -->
+      <div class="wrap intro">
+        <div>
+          <p class="eyebrow">Canada · Federal AI register</p>
+          <h1 id="title">Algorithm Watch</h1>
+          <p class="lede">Explore how federal institutions use AI, what information they handle and which impact assessments you can read.</p>
+          <form id="search" role="search">
+            <label><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7.4"/><path d="M15 15l6 6"/></svg>
+              <input id="query" type="search" aria-label="Search by system, vendor or institution" placeholder="System, vendor or institution" autocomplete="off" disabled>
+            </label>
+            <button type="submit" disabled>Search</button>
+          </form>
+          <div id="examples" aria-label="Search examples"></div>
+        </div>
+        <section class="distribution" aria-labelledby="chart-title">
+          <div class="chart-title"><h2 id="chart-title">Reported status</h2><span id="base-count"></span></div>
+          <div id="chart" role="group" aria-label="Filter by status"></div>
+          <p id="chart-help">Select a status to filter the list. Select it again to clear.</p>
+        </section>
+      </div>
     </section>
-    <fieldset class="controls" id="controls" disabled>
-      <label>Search systems<input id="query" type="search" placeholder="Try visa, Westlaw or facial recognition"></label>
-      <div class="actions"><button id="assessed" type="button">Show systems with impact assessments</button></div>
+    <div class="wrap">
+      <fieldset class="controls" id="controls" tabindex="-1" disabled>
+        <legend class="sr">Filter systems</legend>
+        <div class="quick">
+          <button id="assessed" type="button">Show systems with impact assessments</button>
+          <button id="pi" type="button">Uses personal information</button>
+          <span id="edition"></span>
+        </div>
       <div class="filters">
         <label>Institution<select id="organization"><option value="">All institutions</option></select></label>
         <label>Status<select id="status"><option value="">Any status</option></select></label>
         <label>Personal information<select id="personal"><option value="">Any</option><option value="Yes">Reported yes</option><option value="No">Reported no</option><option value="unknown">Not reported</option></select></label>
         <label>Impact assessment<select id="impact"><option value="">Any linkage</option><option value="linked">Verified link</option><option value="unknown">No verified link</option><option value="1">Level I</option><option value="2">Level II</option><option value="3">Level III</option><option value="4">Level IV</option></select></label>
       </div>
-      <div class="actions"><button id="export" type="button" class="primary" disabled>Export matches</button><button id="reset" type="button">Reset</button></div>
-    </fieldset>
-    <p class="message" id="message" aria-live="polite">Loading the register…</p>
+        <div class="actions">
+          <p class="message" id="message" aria-live="polite">Loading the register…</p>
+          <button id="reset" type="button">Reset</button>
+          <button id="export" title="Export all matching records as CSV" type="button" class="primary" disabled>
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 1v12M5 8l5 5 5-5M2 13v4h16v-4"/></svg>
+            Export CSV
+          </button>
+        </div>
+      </fieldset>
     <div class="workspace">
       <section class="panel" aria-labelledby="results-label">
         <div class="panel-head"><h2 id="results-label" tabindex="-1">Systems</h2><span class="meta" id="count"></span></div>
@@ -38,9 +76,15 @@
       </section>
       <article id="detail" class="panel detail" aria-label="System details" tabindex="-1"><p class="muted">Select a system to inspect the reported details.</p></article>
     </div>
-    <p class="source" id="source-date">Source: Treasury Board of Canada Secretariat</p>
+    <section id="sources" class="notes" tabindex="-1">
+      <h2>Reading the register</h2>
+      <p class="source" id="source-date">Treasury Board of Canada Secretariat</p>
     <p class="notice">The AI Register is an early public inventory assembled from several sources. Registration does not establish that the system is covered by the Directive on Automated Decision-Making. A missing assessment link means this index has no verified match.</p>
+      <!-- reviewed-example -->
+      <p data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>
+    </section>
+    </div>
   </main>
-  <footer>Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. <a href="https://open.canada.ca/data/dataset/fcbc0200-79ba-4fa4-94a6-00e32facea6b">Official register and change log</a> · <a href="https://coolcode.ca/governmentmemory/">Federal record inventories</a> · <a href="https://coolcode.ca/atip/">ATIP Explorer</a> <a href="https://coolcode.ca/report/?tool=algorithmwatch" referrerpolicy="no-referrer">Report an issue</a></footer>
+  <footer class="wrap">Contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. <a href="https://open.canada.ca/data/dataset/fcbc0200-79ba-4fa4-94a6-00e32facea6b">Official register and change log</a> · <a href="https://coolcode.ca/governmentmemory/">Federal record inventories</a> · <a href="https://coolcode.ca/atip/">ATIP Explorer</a> <a href="https://coolcode.ca/report/?tool=algorithmwatch" referrerpolicy="no-referrer">Report an issue</a></footer>
 </body>
 </html>

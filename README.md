@@ -24,3 +24,7 @@ Public GitHub repositories can have scheduled workflows disabled after 60 days o
 
 This is an interim mitigation, not a scheduling guarantee: GitHub does not document active-workflow renewal as a permanent exemption, and scheduled runs can be delayed or dropped. A scheduler on our own Linux server is the planned independent trigger. The guard does not collect data, create dummy commits, or change source/check timestamps; successful collection and published data freshness still need monitoring.
 <!-- /schedule-reliability -->
+
+## Browser checks
+
+After building, run `python3 tests/browser_smoke.py` with Playwright and Chromium installed. Set `CHROMIUM_PATH` to use a local Chromium executable. The check includes links to individual register entries, filtering, pagination, downloaded CSV contents and small-screen navigation.
