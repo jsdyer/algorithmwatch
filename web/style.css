@@ -219,3 +219,79 @@ footer.wrap{padding:20px 0;font-size:13px}
   .mast,.workspace{display:block}
   .distribution,.detail{break-inside:avoid}
 }
+
+/* Compare two familiar uses alongside the complete register. */
+.overview.paired{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:16px}
+#compare{background:var(--cream);border:1.5px solid var(--plum);border-radius:16px;box-shadow:0 3px 0 var(--plum);padding:18px 22px;scroll-margin-top:12px}
+#picker,.pair-actions,.reported{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#picker button{padding:7px 12px;font-size:13px;border:1px solid var(--rule);border-radius:40px}
+#picker [aria-pressed=true],#picker [aria-pressed=true]:hover{background:var(--plum);border-color:var(--plum);color:white}
+#question{font-size:clamp(21px,1.95vw,28px);line-height:1.15;letter-spacing:-.037em;margin:15px 0 4px;text-wrap:balance}
+#stories article{display:grid;grid-template-columns:auto 1fr;align-items:start;gap:13px;font-size:14px;line-height:1.42;padding:11px 0;border-bottom:1px solid var(--rule)}
+#stories svg{width:42px;padding:6px;background:#c6f6ed;border-radius:8px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#stories article+article svg{background:#ffdfc9}
+#stories h3{font-size:16px;line-height:1.25;margin-bottom:4px}
+#stories h3 a{text-decoration:none}
+#stories h3 a:hover{text-decoration:underline}
+.reported{margin-top:5px;gap:4px 14px;color:var(--dim);font-size:12px}
+.reported strong{color:var(--plum);background:var(--pale);border-radius:3px;padding:1px 4px}
+#takeaway{color:var(--dim);font-size:13px;margin:11px 0;line-height:1.4}
+.pair-actions{justify-content:space-between;gap:8px}
+.pair-actions button{background:var(--violet);color:white;border-color:var(--violet);font-size:13px}
+.pair-actions button:hover{background:var(--plum)}
+.pair-actions a{font-size:13px}
+.pair-actions input{font-size:14px;width:45%;flex:auto;padding:5px}
+#remove-pair{color:white;background:var(--plum)}
+#remove-pair::before{content:none}
+.paired .distribution{display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:18px}
+.paired .distribution .diagram{display:flex;flex:1;flex-direction:column;align-items:stretch;justify-content:space-evenly;gap:14px;min-width:0}
+.paired .distribution .iris{position:static;transform:none;width:100%;height:auto;max-height:196px}
+.paired .distribution #chart{gap:10px}
+.paired .distribution .band{font-size:14px;line-height:1.24;gap:7px;padding:10px}
+.paired .distribution .band strong{font-size:21px}
+.paired .distribution .band i{width:12px;height:12px}
+@media(max-width:1170px){
+  #compare{padding:15px}
+  #picker button{font-size:13px;padding:7px 10px}
+  #stories article{gap:10px;font-size:14px}
+  .paired .distribution .band{font-size:13px}
+  .paired .distribution .band strong{font-size:18px}
+  .paired .distribution .foot{font-size:12px}
+}
+@media(max-width:990px){
+  .overview.paired{grid-template-columns:1fr}
+  .paired .distribution{display:block;padding:13px}
+  .paired .distribution .diagram{display:grid}
+  .paired .distribution .iris{position:absolute;width:var(--middle);transform:translate(-50%,-50%)}
+  .paired .distribution #chart{column-gap:var(--middle)}
+  .paired .distribution .band{padding:8px}
+  #stories{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+}
+@media(max-width:760px){
+  .paired .distribution .diagram{display:flex;gap:4px}
+  .paired .distribution .iris{position:static;transform:none;width:100%;height:110px}
+  .paired .distribution #chart{gap:6px}
+  .paired .distribution .band{font-size:12px;padding:7px 6px;gap:5px}
+  .paired .distribution .band i{width:10px;height:10px}
+  .paired .distribution .band strong{font-size:16px}
+  #stories{display:block}
+}
+@media(max-width:520px){
+  #compare{padding:13px;border-radius:10px}
+  #picker{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #picker button{min-height:38px;padding:6px 4px}
+  #question{font-size:21px;margin:13px 0 1px}
+  #stories svg{width:32px;padding:4px}
+  #stories article{gap:8px}
+  .reported{gap:4px 10px}
+  #both,.pair-actions a{font-size:12px}
+  #both{padding:9px}
+}
+@media(max-width:380px){
+  #stories svg{display:none}
+  #stories article{display:block}
+  .paired .distribution .band{font-size:11px}
+}
+@media print{#compare{display:none}.overview.paired{display:block}}
+
+.unavailable{background:#ffdfc9;padding:12px 18px;border-radius:9px;margin-bottom:16px}

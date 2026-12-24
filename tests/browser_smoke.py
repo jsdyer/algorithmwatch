@@ -14,7 +14,8 @@ class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
-def check(browser, root, width, records):
+def check(browser, root, width, data):
+    records = data['records']
     page = browser.new_page(viewport=dict(width=width, height=850))
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -75,6 +76,45 @@ def check(browser, root, width, records):
     loc('#examples button').first.click()
     assert loc('#query').input_value() and loc('#results button').count()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+    by_id = {r['id']: r for r in records}
+    for pair in data['comparisons']:
+        ids = [item['id'] for item in pair['records']]
+        slug = pair['slug']
+        loc(f'[data-pair="{slug}"]').focus()
+        page.keyboard.press('Enter')
+        expect(loc('#question')).to_have_text(pair['question'])
+        expect(loc('#picker [aria-pressed=true]')).to_have_text(pair['label'])
+        assert loc('#share').get_attribute('href') == '#compare-' + slug
+        assert loc('#takeaway a').get_attribute('href') == pair['url']
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+        for i, key in enumerate(ids):
+            entry = loc('#stories article').nth(i)
+            assert entry.locator('.reported strong').all_text_contents() == [
+                by_id[key].get(k, 'Not reported') for k in ('personal', 'notice')]
+            assert entry.locator('a').get_attribute('href') == '#' + key
+            entry.locator('a').click()
+            expect(loc('#detail')).to_contain_text(key)
+            if by_id[key].get('assessment'):
+                expect(loc('#detail a[href$=".pdf"]')).to_have_attribute('href', by_id[key]['assessment']['evidence'])
+        loc('#both').click()
+        expect(loc('#count')).to_have_text('2')
+        check_iris([by_id[key] for key in ids])
+        with page.expect_download() as dl:
+            loc('#export').click()
+        with open(dl.value.path(), encoding='utf-8', newline='') as f:
+            rows = list(csv.DictReader(f))
+            assert {r['id'] for r in rows} == set(ids)
+            assert all(r['notice'] == by_id[r['id']].get('notice', '') for r in rows)
+        loc('#remove-pair').click()
+        expect(loc('#count')).to_have_text(f'{len(records):,}')
+        page.goto(root + '#compare-' + slug)
+        expect(loc('#compare')).to_be_focused()
+        expect(loc('#picker [aria-pressed=true]')).to_have_text(pair['label'])
+    page.goto(root + '#compare-no-longer-published')
+    expect(loc('#unavailable-link')).to_contain_text('unavailable')
+    loc('#reset').click()
+    expect(loc('#unavailable-link')).to_have_count(0)
+    check_iris(records)
     assert not errors, errors
     page.close()
 
@@ -84,7 +124,7 @@ if __name__ == '__main__':
         threading.Thread(target=server.serve_forever,daemon=True).start()
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         for width in (1280,390,320):
-            check(browser,f'http://127.0.0.1:{server.server_port}/',width,data['records'])
+            check(browser,f'http://127.0.0.1:{server.server_port}/',width,data)
         browser.close()
         server.shutdown()
-    print('Record links, status chart, results, CSV, filters and mobile navigation passed.')
+    print('Reviewed comparisons, record links, status chart, results, CSV, filters and mobile navigation passed.')

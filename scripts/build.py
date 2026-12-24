@@ -55,6 +55,26 @@ def normalize(text):
     return ' '.join(unicodedata.normalize('NFKC', text).casefold().split())
 
 
+def fingerprint(entry):
+    # Tie each plain-language summary to the exact register fields reviewed.
+    fields = {key: entry.get(key) for key in FIELDS}
+    return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
+
+
+def reviewed_pairs(records, comparisons):
+    by_id = {item['id']: fingerprint(item) for item in records}
+    published = []
+    for pair in comparisons:
+        items = pair['records']
+        if len(items) != 2 or len({item['id'] for item in items}) != 2:
+            raise ValueError('Each comparison needs two distinct records')
+        if all(by_id.get(item['id']) == item['reviewed'] for item in items):
+            published.append(pair)
+        else:
+            print('Omitting comparison pending review:', pair['slug'])
+    return published
+
+
 def generate(raw, source, updated):
     rows = csv.DictReader(io.StringIO(raw.decode('utf-8-sig'), newline=''))
     if not rows.fieldnames or not set(FIELDS.values()).issubset(rows.fieldnames):
@@ -87,6 +107,7 @@ def generate(raw, source, updated):
         'source': source, 'catalogue': CATALOGUE, 'updated': updated,
         'built': date.today().isoformat(), 'sha256': hashlib.sha256(raw).hexdigest(),
         'records': records,
+        'comparisons': reviewed_pairs(records, json.loads((ROOT / 'data' / 'comparisons.json').read_text())),
     }
 
 

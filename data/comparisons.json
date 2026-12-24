@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "census",
+    "label": "Census",
+    "question": "How did a handwritten census become searchable?",
+    "records": [
+      {
+        "id": "2526-LAC-BAC-008",
+        "icon": "book",
+        "title": "The 1931 census",
+        "answer": "Ancestry and FamilySearch used handwriting recognition to index about 10 million names from roughly 230,000 images supplied by Library and Archives Canada.",
+        "reviewed": "37b14dc10d15dfafc66b02c1d0e32555269ad1acde0c2af7dddd8643e4bb68d3"
+      },
+      {
+        "id": "2526-StatCan-013",
+        "icon": "comment",
+        "title": "Census feedback",
+        "answer": "Statistics Canada uses a different system to sort respondents’ comments by topic and send them to the right team.",
+        "reviewed": "c8bfae044aeab82cfa26126c9096e1b5f874b9c8d3e066fdaea3146e49d8a5fd"
+      }
+    ],
+    "note": "Try a family name using the Census Search link in",
+    "linkText": "Library and Archives Canada’s guide to 1931",
+    "url": "https://www.canada.ca/en/library-archives/collection/research-help/genealogy-family-history/censuses/dominion-canada/1931.html"
+  },
+  {
+    "slug": "faces",
+    "label": "Face checks",
+    "question": "What does an airport kiosk do with your photo?",
+    "records": [
+      {
+        "id": "2526-CBSA-ASFC-004",
+        "icon": "passport",
+        "title": "At the airport",
+        "answer": "The border kiosk compares its photo of you with your passport photo. The register lists a match score as the result.",
+        "reviewed": "561547a29b777c45d788686ad9cb23998b70d687269b26e967bfea9b9b57e3d2"
+      },
+      {
+        "id": "2526-CRA-ARC-005",
+        "icon": "phone",
+        "title": "Signing in to the CRA",
+        "answer": "A smartphone, government ID and facial recognition can let taxpayers get full account access without waiting for a code in the mail.",
+        "reviewed": "625578878a585875e7818a8db7d8d78bc66f92edc15aef8f17eccb5aec27991a"
+      }
+    ],
+    "note": "A blank notification field tells us nothing about what travellers saw. Learn what happens to the photo in the",
+    "linkText": "border agency’s privacy notice",
+    "url": "https://www.cbsa-asfc.gc.ca/services/border-tech-frontiere/privacy-protection-eng.html"
+  },
+  {
+    "slug": "groceries",
+    "label": "Groceries",
+    "question": "Who reads the tiny print on your groceries?",
+    "records": [
+      {
+        "id": "2526-HC-SC-004",
+        "icon": "label",
+        "title": "On the package",
+        "answer": "Health Canada collects public information about food products online, including ingredient lists and nutrition tables, to classify and report on it.",
+        "reviewed": "d3d138f9d0f92f3f3db00d4cd37d53564029da2b22bf80fc830ce85df24e6494"
+      },
+      {
+        "id": "2526-StatCan-022",
+        "icon": "receipt",
+        "title": "On the receipt",
+        "answer": "People in the Survey of Household Spending can submit receipts instead of writing down those purchases. Software reads the scans.",
+        "reviewed": "d2848d06d23ec0ffee6ab342b5c3a8f6ae8f6d4bb41d3d7dc3f932b54327df62"
+      }
+    ],
+    "note": "Both tools list government employees as their main users. See how households contribute receipts in the",
+    "linkText": "2025 spending diary",
+    "url": "https://www.statcan.gc.ca/en/statistical-programs/instrument/3508_Q2_V12"
+  },
+  {
+    "slug": "benefits",
+    "label": "Benefits",
+    "question": "Who reads the comments on a Record of Employment?",
+    "records": [
+      {
+        "id": "2526-ESDC-EDSC-014",
+        "icon": "form",
+        "title": "Records of Employment",
+        "answer": "Software compares comments in box 18 with the reason a job ended in box 16. The department says it sorts over 300,000 comments a year.",
+        "reviewed": "7fc561d6c742cd3e32c4c3e90f3c7dfa03ef9a0e0cb3877d6a23d17aa88ae137"
+      },
+      {
+        "id": "2526-ESDC-EDSC-004",
+        "icon": "comment",
+        "title": "Old Age Security",
+        "answer": "A chatbot helps staff look up benefit policies and general eligibility rules. It draws on training materials and guides.",
+        "reviewed": "c851fdd9ed5c61e3c3a27390d7e7b4cf56e474e5c1aa46fd69917355c6c22db6"
+      }
+    ],
+    "note": "The employment model can predict a different reason for leaving. The original form stays intact, according to the",
+    "linkText": "department’s impact assessment",
+    "url": "https://open.canada.ca/data/en/dataset/daa9ca66-566f-4c2e-a285-d2e217c2a00f"
+  }
+]

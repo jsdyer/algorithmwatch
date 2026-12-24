@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Search reported AI systems across the Government of Canada and read linked impact assessments.">
   <title>Federal AI Register and Impact Assessments · CoolCode</title>
-  <link rel="stylesheet" href="./style.css?v=iris3">
-  <script type="module" src="./app.mjs?v=iris3"></script>
+  <link rel="icon" href="./eye.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css?v=stories1">
+  <script type="module" src="./app.mjs?v=stories1"></script>
 <script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
 <link rel="canonical" href="https://coolcode.ca/algorithmwatch/">
 </head>
@@ -26,7 +27,7 @@
       <div class="title">
         <p class="cap">Canada’s federal AI register</p>
         <h1 id="title"><span>Algorithm</span> <em>Watch</em></h1>
-        <p>Explore federal AI projects and see which ones involve personal information.</p>
+        <p>Where does the federal government use AI? Compare everyday examples or search the full register.</p>
       </div>
       <div class="find">
           <form id="search" role="search">
@@ -38,6 +39,19 @@
           <div id="examples" aria-label="Search examples"></div>
       </div>
     </div>
+    <div class="overview">
+      <section id="compare" aria-labelledby="question" tabindex="-1" hidden>
+        <div id="picker" role="group" aria-label="Compare everyday examples"></div>
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="question"></h2>
+          <div id="stories"></div>
+          <p id="takeaway"></p>
+        </div>
+        <div class="pair-actions">
+          <button id="both" type="button">Show both records ↓</button>
+          <a id="share" aria-live="polite">Copy comparison link</a>
+        </div>
+      </section>
     <section class="distribution" aria-labelledby="chart-title">
       <div class="readout">
         <h2 id="chart-title" class="cap">Reported status</h2>
@@ -87,10 +101,12 @@
       </div>
       <div class="readout foot"><p id="chart-help">Select a status to filter the register.</p><span id="edition"></span></div>
     </section>
+    </div>
     <div>
       <fieldset class="controls" id="controls" tabindex="-1" disabled>
         <legend class="sr">Filter systems</legend>
         <div class="quick">
+          <button id="remove-pair" type="button" hidden></button>
           <span class="cap">Shortcuts</span>
           <button id="assessed" type="button">Show systems with impact assessments</button>
           <button id="pi" type="button">Uses personal information</button>
@@ -122,6 +138,8 @@
     <section id="sources" class="notes" tabindex="-1">
       <h2>Reading the register</h2>
       <p class="source" id="source-date">Treasury Board of Canada Secretariat</p>
+      <p>Each comparison summarizes two entries from this edition. Personal information and AI notification are separate fields in the register. An institution can report using personal information even when the people using the software are its own staff. A blank means the register gives no answer.</p>
+      <p id="source-links"></p>
     <p class="notice">The AI Register is an early public inventory assembled from several sources. Registration does not establish that the system is covered by the Directive on Automated Decision-Making. A missing assessment link means this index has no verified match.</p>
       <!-- reviewed-example -->
       <p data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>

@@ -1,3 +1,4 @@
+import {drawing} from './stories.mjs?v=1';
 const id = name => document.getElementById(name);
 const make = (tag, text, css = '') => {
   const el = document.createElement(tag);
@@ -20,6 +21,8 @@ let results = [];
 let catalogue = '';
 let page = 0;
 let selection;
+let shownPair;
+let pairFilter;
 
 const focusSection = element => {
   element.focus({preventScroll: true});
@@ -108,7 +111,101 @@ function overview(base) {
     id(key).setAttribute('aria-pressed', String(id(field).value===target));
   }
 }
+function makeCopyable(direct, label) {
+  direct.setAttribute('aria-live','polite');
+  direct.onclick = async event => {
+    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    try{
+      await navigator.clipboard.writeText(direct.href);
+      direct.textContent='Link copied';
+      setTimeout(()=>{direct.textContent=label;},2200);
+    } catch {
+      const field=make('input');
+      if (direct.id) field.id = direct.id;
+      field.readOnly=true;
+      field.value=direct.href;
+      field.setAttribute('aria-label',label);
+      direct.replaceWith(field);
+      field.select();
+    }
+  };
+}
+
+function preparePairs(data) {
+  const byId = new Map(records.map(r => [r.id, r]));
+  const comparisons = (data.comparisons || []).filter(pair => pair.records.every(item => byId.has(item.id)));
+  if (!comparisons.length) return;
+  for (const pair of comparisons) {
+    const button = make('button', pair.label);
+    button.type = 'button';
+    button.dataset.pair = pair.slug;
+    button.onclick = () => {
+      id('unavailable-link')?.remove();
+      selectPair(pair);
+      if (pairFilter) filterPair(pair);
+      else history.replaceState(null, '', '#compare-' + pair.slug);
+    };
+    id('picker').append(button);
+  }
+  id('both').onclick = () => {
+    filterPair(shownPair);
+    focusSection(id('controls'));
+  };
+  id('remove-pair').onclick = () => {
+    pairFilter = null;
+    search();
+    focusSection(id('controls'));
+  };
+  id('compare').hidden = false;
+  document.querySelector('.overview').classList.add('paired');
+  selectPair(comparisons[0]);
+
+  function selectPair(pair) {
+    shownPair = pair;
+    for (const b of id('picker').children) b.setAttribute('aria-pressed', String(b.dataset.pair === pair.slug));
+    id('question').textContent = pair.question;
+    const stories = pair.records.map(item => {
+      const record = byId.get(item.id);
+      const row = make('article');
+      const text = make('div');
+      const open = link('#' + encodeURIComponent(record.id), item.title + ' →');
+      open.setAttribute('aria-label', item.title + ' — open register entry ' + record.id);
+      open.onclick = event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        filterPair(pair, record);
+        focusSection(id('detail'));
+      };
+      const heading = make('h3');
+      heading.append(open);
+      const fields = make('div', undefined, 'reported');
+      for (const [label, value] of [['Personal information', record.personal], ['Users told about AI', record.notice]]) {
+        const field = make('span');
+        field.append(label + ' ', make('strong', value || 'Not reported'));
+        fields.append(field);
+      }
+      text.append(heading, make('p', item.answer), fields);
+      row.append(drawing(item.icon), text);
+      return row;
+    });
+    id('stories').replaceChildren(...stories);
+    id('takeaway').replaceChildren(pair.note + ' ', link(pair.url, pair.linkText), '.');
+    const share = link('#compare-' + pair.slug, 'Copy comparison link');
+    share.id = 'share';
+    makeCopyable(share, share.textContent);
+    id('share').replaceWith(share);
+  }
+}
+
+function filterPair(pair, record) {
+  clearFilters();
+  pairFilter = pair;
+  search(record || null);
+}
+
 function clearFilters() {
+  pairFilter = null;
   for (const name of filters) id(name).value = '';
 }
 function show(record, focus = false) {
@@ -132,24 +229,8 @@ function show(record, focus = false) {
   }
   const bar = make('div', undefined, 'record-bar');
   const direct = link('#'+encodeURIComponent(record.id), 'Link to system');
-  direct.setAttribute('aria-live','polite');
   direct.title='Copy this link to share the selected register entry';
-  direct.addEventListener('click', async event => {
-    if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
-    event.preventDefault();
-    try{
-      await navigator.clipboard.writeText(direct.href);
-      direct.textContent='Link copied';
-      setTimeout(()=>{direct.textContent='Link to system';},2200);
-    } catch {
-      const field=make('input');
-      field.readOnly=true;
-      field.value=direct.href;
-      field.setAttribute('aria-label','Copy the link to this system');
-      direct.replaceWith(field);
-      field.select();
-    }
-  });
+  makeCopyable(direct, 'Link to system');
   bar.append(make('span', record.id), direct);
   const tags=make('div', undefined, 'tags');
   tags.append(make('span',statusName(record),'pill'),make('span','Personal information · '+(record.personal || 'Not reported'),'pill'));
@@ -223,12 +304,17 @@ function render() {
 }
 
 function search(preferred = selection) {
+  id('unavailable-link')?.remove();
   const words = strip(id('query').value).trim().split(/\s+/).filter(Boolean);
   const organization = id('organization').value;
   const status = id('status').value;
   const personal = id('personal').value;
   const impact = id('impact').value;
-  const base = records.filter(record => {
+  const remove = id('remove-pair');
+  remove.hidden = !pairFilter;
+  if (pairFilter) remove.textContent = 'Remove ' + pairFilter.label + ' filter ×';
+  const pool = pairFilter ? pairFilter.records.map(item => records.find(record => record.id === item.id)) : records;
+  const base = pool.filter(record => {
     const level = record.assessment?.level;
     return (!organization || english(record.organization) === organization)
       && (!personal || (record.personal || 'unknown') === personal)
@@ -295,13 +381,35 @@ for (const a of document.querySelectorAll('a[href^="#"]')) {
   });
 }
 function fromLink() {
+  id('unavailable-link')?.remove();
   let initial;
   try { initial = decodeURIComponent(location.hash.slice(1)); } catch { /* Malformed URL */ }
+  if (initial?.startsWith('compare-')) {
+    const button = [...id('picker').children].find(b => 'compare-' + b.dataset.pair === initial);
+    if (button) {
+      clearFilters();
+      button.click();
+      search(null);
+      history.replaceState(null, '', '#' + initial);
+      focusSection(id('compare'));
+      return;
+    }
+  }
   const linked=records.find(record => record.id === initial);
   if(linked)clearFilters();
   search(linked);
+  if (!initial) history.replaceState(null, '', location.pathname + location.search);
   if(linked)focusSection(id('detail'));
   else if (['sources','controls','detail','query'].includes(initial))focusSection(id(initial));
+  else if (initial) {
+    history.replaceState(null, '', '#' + encodeURIComponent(initial));
+    const unavailable = make('p', initial.startsWith('compare-')
+      ? 'That comparison is unavailable in this edition. Explore the current register below.'
+      : 'This link has no match in the current edition. Search the register below.', 'unavailable');
+    unavailable.id = 'unavailable-link';
+    unavailable.setAttribute('role', 'status');
+    document.querySelector('.mast').after(unavailable);
+  }
 }
 
 try {
@@ -322,7 +430,9 @@ try {
   id('controls').disabled = false;
   id('query').disabled = false;
   id('search').querySelector('button').disabled=false;
+  id('source-links').append(link(data.source, 'Download the official CSV'), ' · ', link('./register.json', 'Open this index and source checksum'));
   prepareOverview();
+  preparePairs(data);
   fromLink();
   window.addEventListener('hashchange', fromLink);
 } catch {
